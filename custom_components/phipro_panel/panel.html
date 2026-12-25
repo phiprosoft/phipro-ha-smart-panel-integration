@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PhiPro · HA-Labor</title><link rel="stylesheet" href="panel.css"><script defer src="calm.js"></script><script defer src="panel.js"></script></head>
+<body class="ha"><main>
+<header><div class="brand" data-icon="brand">PhiPro</div><div class="row"><span class="tag">HA-Labor</span><button id="theme" class="square" aria-label="Farbschema"></button><time></time></div></header>
+<div id="pairing" class="panel setup">
+  <div class="intro">
+    <span class="heading" data-icon="shield">Geschützter Zugang</span>
+    <h1>Home Assistant verbinden</h1>
+    <p>Nur einzeln freigegebene Geräte erscheinen auf diesem Bildschirm.</p>
+    <div class="connection" aria-hidden="true"><span data-icon="home"></span><i></i><span data-icon="lock"></span><i></i><span data-icon="rooms"></span></div>
+  </div>
+  <div class="pairFields">
+    <h2>Browser koppeln</h2>
+    <p>In Home Assistant unter „PhiPro Panel“ einen eigenen Eintrag für eine Browsersitzung anlegen.</p>
+    <label for="code">Einmaliger Kopplungscode</label>
+    <input id="code" type="password" autocomplete="off" maxlength="64" spellcheck="false" placeholder="Code eingeben">
+    <button class="primary" data-icon="plug" id="pair">15 Minuten verbinden</button>
+    <small>Der Code gilt fünf Minuten. Der Zugang endet beim Neuladen.</small>
+  </div>
+</div>
+<div class="row" id="toolbar" hidden><h1>Meine Geräte</h1><button id="leave" data-icon="power">Trennen</button></div>
+<p role="status" id="status"></p>
+<nav aria-label="Räume" hidden></nav><section></section>
+</main></body></html>
