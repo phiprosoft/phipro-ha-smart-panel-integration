@@ -35,8 +35,30 @@ BLOCKED_DOMAINS = frozenset((
     "tts", "conversation", "siren", "remote",
 ))
 _DANGEROUS_BUTTON_KEYWORDS = (
-    "reboot", "restart", "factory_reset", "firmware", "erase", "format", "shutdown",
+    "reboot", "restart", "neustart", "factory_reset", "werksreset",
+    "firmware", "bootloader", "erase", "format", "shutdown", "herunterfahren",
+    "poweroff", "power_off",
 )
+_ADMIN_PLATFORMS = frozenset((
+    "proxmoxve", "portainer", "docker", "synology_dsm", "truenas", "qnap",
+    "unifi", "fritz", "fritzbox_netmonitor", "opnsense", "pfsense",
+    "adguard", "pi_hole", "hassio", "supervisor", "systemmonitor",
+    "glances", "nut", "ups", "esxi", "libvirt", "wake_on_lan",
+))
+_ADMIN_ACTION_TOKENS_RE = re.compile(
+    r"(?<![a-z0-9])("
+    r"reboot|restart|neustart|shutdown|herunterfahren|poweroff|power_off|"
+    r"factory_reset|werksreset|reset|erase|format|firmware|bootloader|"
+    r"update|upgrade|flash|backup|restore|snapshot|rollback|purge|clear_cache|"
+    r"maintenance|wartung|calibrate|kalibrier|identify|self_test|selbsttest|"
+    r"siren|alarm_trigger|proxmox|qemu|lxc|hypervisor|virtual_machine|vm|"
+    r"docker|container|wake_on_lan|wol|ssh|telnet|poe|usb_port|"
+    r"child_lock|kindersicherung|keypad_lock|led_indication|status_led|indicator_led|"
+    r"overcurrent|overtemp"
+    r")(?![a-z0-9])",
+    re.IGNORECASE,
+)
+_EVERYDAY_SAFE_DOMAINS = frozenset(("light", "cover", "climate", "media_player", "vacuum", "lawn_mower"))
 
 _SAFE_STR_ATTRS = (
     "friendly_name", "unit_of_measurement", "device_class", "state_class",
@@ -132,6 +154,38 @@ def resolve_policy(source):
     }
 
 
+def is_admin_or_dangerous_action(eid, *, entry=None, device=None, state=None):
+    """Blockt administrative, VM-, Netzwerk- und Systemaktionen auch innerhalb erlaubter Domains."""
+    if not isinstance(eid, str) or "." not in eid:
+        return True
+    domain = eid.partition(".")[0]
+    if domain in BLOCKED_DOMAINS:
+        return True
+    if domain in ("sensor", "binary_sensor", "weather"):
+        return False
+
+    platform = (getattr(entry, "platform", None) or "").lower()
+    if platform in _ADMIN_PLATFORMS and domain in ("switch", "input_boolean", "button", "input_button", "scene", "number", "input_number", "select", "input_select"):
+        return True
+
+    ent_cat = getattr(entry, "entity_category", None)
+    if ent_cat in ("config", "diagnostic") and domain in ("switch", "button", "input_button", "number", "input_number", "select", "input_select"):
+        return True
+
+    if domain in _EVERYDAY_SAFE_DOMAINS:
+        return False
+
+    parts = [
+        eid,
+        getattr(entry, "original_name", None) or "",
+        getattr(entry, "translation_key", None) or "",
+        (state.attributes.get("friendly_name", "") if state else "") or "",
+        (getattr(device, "name_by_user", None) or getattr(device, "name", None) or "") if device else "",
+    ]
+    combined = " ".join(str(p) for p in parts if p).replace(".", " ").replace("-", " ")
+    return bool(_ADMIN_ACTION_TOKENS_RE.search(combined))
+
+
 def binding(hass, eid, *, entry=None, state=None):
     if not isinstance(eid, str) or "." not in eid:
         return None
@@ -148,7 +202,7 @@ def binding(hass, eid, *, entry=None, state=None):
         return None
     if domain in ("button", "input_button"):
         low = f"{eid} {state.attributes.get('friendly_name', '')}".lower()
-        if any(kw in low for kw in _DANGEROUS_BUTTON_KEYWORDS):
+        if any(kw in low for kw in _DANGEROUS_BUTTON_KEYWORDS) or is_admin_or_dangerous_action(eid, entry=entry, state=state):
             return None
     return entry.id
 
@@ -235,7 +289,16 @@ def is_entity_controllable(hass, source, eid, *, entry=None, state=None, device=
     domain = eid.partition(".")[0] if isinstance(eid, str) else ""
     if domain in BLOCKED_DOMAINS or domain not in CONTROL_DOMAINS:
         return False
+    if entry is None:
+        entry = entity_registry.async_get(hass).async_get(eid)
+    if state is None:
+        state = hass.states.get(eid)
+    device_id = getattr(entry, "device_id", None) if entry else None
+    if device is None and device_id:
+        device = device_registry.async_get(hass).async_get(device_id)
     if not is_entity_visible(hass, policy, eid, entry=entry, state=state, device=device):
+        return False
+    if is_admin_or_dangerous_action(eid, entry=entry, device=device, state=state):
         return False
     if policy["mode"] == "legacy":
         return eid in policy["control"]
@@ -316,8 +379,23 @@ def catalog(hass, source):
         if area:
             areas[area.id] = {"area_id": area.id, "name": area.name}
         if device:
-            devices[device.id] = {"id": device.id, "name": device.name_by_user or device.name}
-        entries.append({"id": key, "entity_id": eid, "device_id": device_id, "area_id": area_id})
+            devices[device.id] = {
+                "id": device.id,
+                "name": device.name_by_user or device.name,
+                "name_by_user": getattr(device, "name_by_user", None),
+                "manufacturer": getattr(device, "manufacturer", None),
+                "model": getattr(device, "model", None),
+                "area_id": getattr(device, "area_id", None),
+            }
+        entries.append({
+            "id": key,
+            "entity_id": eid,
+            "device_id": device_id,
+            "area_id": area_id,
+            "platform": getattr(entry, "platform", None),
+            "original_name": getattr(entry, "original_name", None),
+            "translation_key": getattr(entry, "translation_key", None),
+        })
 
     if pol["mode"] != "legacy" and hasattr(area_reg, "async_list_areas"):
         for area in area_reg.async_list_areas():
@@ -531,7 +609,7 @@ class PanelView(HomeAssistantView):
             return False
         policy = resolve_policy(source)
         if policy["mode"] == "legacy":
-            if eid not in policy["control"]:
+            if eid not in policy["control"] or is_admin_or_dangerous_action(eid):
                 return False
             row = state_row(self.hass, source, eid)
         else:

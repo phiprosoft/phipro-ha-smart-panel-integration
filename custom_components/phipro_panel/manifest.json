@@ -1,7 +1,7 @@
 {
   "domain": "phipro_panel",
   "name": "PhiPro Panel",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "config_flow": true,
   "documentation": "https://github.com/phiprosoft/phipro-ha-smart-panel-integration",
   "dependencies": [
