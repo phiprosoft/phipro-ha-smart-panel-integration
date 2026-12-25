@@ -45,7 +45,7 @@ class BrowserView(HomeAssistantView):
         return web.Response(body=body, content_type=ASSETS[action], charset="utf-8", headers=HEADERS)
 
     async def post(self, request, action):
-        from . import catalog, digest, state_row
+        from . import catalog, digest, is_entity_controllable, resolve_policy, state_row
         if not same_origin(request) or action not in ("pair", "read", "switch", "leave"):
             raise web.HTTPForbidden()
         if not request.content_length or request.content_length > 1024:
@@ -62,8 +62,9 @@ class BrowserView(HomeAssistantView):
         update = self.panel.hass.config_entries.async_update_entry
         if action == "pair" and not body:
             token = "pt1_" + secrets.token_urlsafe(32)
-            update(entry, data={"visible": data["visible"], "control": data["control"],
-                                "browser": True, "token": digest(token), "until": time.time() + 900})
+            new_data = {k: v for k, v in data.items() if k not in ("pair",)}
+            new_data.update({"browser": True, "token": digest(token), "until": time.time() + 900})
+            update(entry, data=new_data)
             return web.json_response({"token": token}, headers=HEADERS)
         if action == "leave" and not body:
             self.tickets.pop(eid, None)
@@ -71,7 +72,8 @@ class BrowserView(HomeAssistantView):
             return web.json_response({}, headers=HEADERS)
         if action == "read" and not body:
             rows, allowed = [], {}
-            visible = catalog(self.panel.hass, data)
+            pol = resolve_policy(entry)
+            visible = catalog(self.panel.hass, entry)
             names = {area["area_id"]: area["name"] for area in visible["config/area_registry/list"]}
             areas = {item["entity_id"]: item["area_id"] for item in visible["config/entity_registry/list"]}
             for row in visible["get_states"]:
@@ -80,7 +82,11 @@ class BrowserView(HomeAssistantView):
                 if area in names:
                     row["area"] = {"id": area, "name": names[area]}
                 row["fresh"] = fresh(row)
-                if (row["fresh"] and key.startswith("light.") and key in data["control"]
+                can_ctrl = (
+                    key in pol["control"] if pol["mode"] == "legacy"
+                    else is_entity_controllable(self.panel.hass, pol, key)
+                )
+                if (row["fresh"] and key.startswith("light.") and can_ctrl
                         and row["state"] in ("on", "off")):
                     allowed[key] = (row["state"], row["last_reported"])
                 rows.append(row)
@@ -92,9 +98,9 @@ class BrowserView(HomeAssistantView):
             key = body["entity"]
             if (last and last[0] == body["ticket"] and time.monotonic() < last[1]
                     and isinstance(key, str) and key in last[2]):
-                row = state_row(self.panel.hass, data, key)
+                row = state_row(self.panel.hass, entry, key)
                 if row and fresh(row) and (row["state"], row["last_reported"]) == last[2][key]:
-                    ok = await self.panel.switch(data, {
+                    ok = await self.panel.switch(entry, {
                         "id": 1, "type": "call_service", "domain": "light",
                         "service": "turn_on" if row["state"] == "off" else "turn_off",
                         "target": {"entity_id": key}})

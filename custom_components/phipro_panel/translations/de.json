@@ -2,22 +2,83 @@
   "config": {
     "step": {
       "user": {
-        "title": "Tablet hinzufügen",
-        "description": "Nur ausgewählte Quellen sind sichtbar. Zum Schalten eine einzelne Leuchte zusätzlich freigeben. Keine Gruppen auswählen.",
+        "title": "PhiPro Smart Panel einrichten",
+        "description": "Standardmäßig werden alle regulären Entitäten, Geräte und Räume automatisch freigegeben – auch für Haushalte mit über 1.000 Entitäten und neu hinzugefügte Geräte. Sensible Domänen (Schlösser, Kameras, Alarme, Skripte, Automationen) sowie Diagnose-Entitäten bleiben serverseitig gesperrt.",
         "data": {
-          "browser": "Browsersitzung im TLS-Labor (15 Minuten)",
-          "name": "Tabletname",
-          "visible": "Anzeigen",
-          "control": "Leuchten schalten (optional)"
+          "name": "Panelname",
+          "access_mode": "Freigabemodus",
+          "control_mode": "Steuerungsmodus",
+          "configure_restrictions": "Optionale Einschränkungen festlegen (Räume, Geräte, Klassen)",
+          "browser": "Browsersitzung im TLS-Labor (15 Minuten)"
+        }
+      },
+      "restrictions": {
+        "title": "Optionale Einschränkungen",
+        "description": "Schränke Sichtbarkeit oder Steuerung optional nach Räumen, Geräten, Geräteklassen oder einzelnen Entitäten ein.",
+        "data": {
+          "allowed_areas": "Nur diese Räume erlauben (leer = alle)",
+          "excluded_areas": "Diese Räume ausschließen",
+          "allowed_devices": "Nur diese Geräte erlauben (leer = alle)",
+          "excluded_devices": "Diese Geräte ausschließen",
+          "allowed_domains": "Sichtbare Geräteklassen",
+          "control_domains": "Steuerbare Geräteklassen",
+          "excluded_device_classes": "Ausgeschlossene device_class-Werte (kommagetrennt, z. B. voltage, signal_strength)",
+          "allowed_entities": "Zusätzlich explizit erlaubte Entitäten (Modus „Nur ausgewählte“)",
+          "excluded_entities": "Ausgeschlossene Entitäten",
+          "excluded_control_entities": "Nur-Anzeige-Entitäten (nicht steuerbar)"
         }
       },
       "confirm": {
         "title": "Tablet koppeln",
-        "description": "Code vertraulich kopieren und bestätigen. Danach innerhalb von fünf Minuten einmal im PhiPro-Panel eingeben. Zum Widerruf diesen Eintrag entfernen.\n\n`{code}`"
+        "description": "1. Einmalcode kopieren: `{code}`\n2. Unten auf „Absenden“ klicken, um den Code zu aktivieren.\n3. Code innerhalb von 10 Minuten im PhiPro-Panel eingeben.\n\nZum Widerruf diesen Eintrag entfernen."
       }
     },
     "error": {
-      "invalid": "Name und sichtbare Geräte prüfen. Nur sichtbare, registrierte Einzelleuchten sind schaltbar."
+      "invalid": "Bitte Panelnamen und mindestens eine sichtbare Geräteklasse prüfen."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "PhiPro Panel konfigurieren",
+        "description": "Passe Freigaben und Einschränkungen jederzeit ohne Neukopplung des Tablets an.",
+        "data": {
+          "access_mode": "Freigabemodus",
+          "control_mode": "Steuerungsmodus",
+          "allowed_areas": "Nur diese Räume erlauben (leer = alle)",
+          "excluded_areas": "Diese Räume ausschließen",
+          "allowed_devices": "Nur diese Geräte erlauben (leer = alle)",
+          "excluded_devices": "Diese Geräte ausschließen",
+          "allowed_domains": "Sichtbare Geräteklassen",
+          "control_domains": "Steuerbare Geräteklassen",
+          "excluded_device_classes": "Ausgeschlossene device_class-Werte (kommagetrennt)",
+          "excluded_entities": "Ausgeschlossene Entitäten",
+          "excluded_control_entities": "Nur-Anzeige-Entitäten (nicht steuerbar)",
+          "regenerate_pairing_code": "Neuen Einmalcode für ein weiteres/neues Tablet erzeugen"
+        }
+      },
+      "new_code": {
+        "title": "Neuer Einmalcode",
+        "description": "1. Neuen Einmalcode kopieren: `{code}`\n2. Unten auf „Absenden“ klicken.\n3. Code innerhalb von 10 Minuten im PhiPro-Panel eingeben."
+      }
+    },
+    "error": {
+      "invalid": "Mindestens eine sichtbare Geräteklasse auswählen."
+    }
+  },
+  "selector": {
+    "access_mode": {
+      "options": {
+        "all_regular": "Alle regulären Geräte & Räume automatisch (empfohlen)",
+        "custom": "Nur ausgewählte Räume, Geräte oder Entitäten"
+      }
+    },
+    "control_mode": {
+      "options": {
+        "all_visible": "Alle unterstützten sichtbaren Geräte steuerbar",
+        "selected_domains": "Steuerung auf ausgewählte Geräteklassen beschränken",
+        "read_only": "Nur Anzeige (keine Steuerung)"
+      }
     }
   }
 }

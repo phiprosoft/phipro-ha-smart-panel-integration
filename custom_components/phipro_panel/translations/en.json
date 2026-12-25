@@ -2,22 +2,83 @@
   "config": {
     "step": {
       "user": {
-        "title": "Add tablet",
-        "description": "Select visible sources and optionally allow control of individual visible lights.",
+        "title": "Set up PhiPro Smart Panel",
+        "description": "By default, all regular entities, devices, and areas are shared automatically — including households with 1,000+ entities and newly added devices. Sensitive domains (locks, cameras, alarms, scripts, automations) and diagnostic entities remain blocked on the server.",
         "data": {
-          "browser": "TLS lab browser session (15 minutes)",
-          "name": "Tablet name",
-          "visible": "Display",
-          "control": "Control lights"
+          "name": "Panel name",
+          "access_mode": "Access mode",
+          "control_mode": "Control mode",
+          "configure_restrictions": "Configure optional restrictions (areas, devices, domains)",
+          "browser": "TLS lab browser session (15 minutes)"
+        }
+      },
+      "restrictions": {
+        "title": "Optional restrictions",
+        "description": "Optionally restrict visibility or control by area, device, device class, or individual entities.",
+        "data": {
+          "allowed_areas": "Allow only these areas (empty = all)",
+          "excluded_areas": "Exclude these areas",
+          "allowed_devices": "Allow only these devices (empty = all)",
+          "excluded_devices": "Exclude these devices",
+          "allowed_domains": "Visible domains",
+          "control_domains": "Controllable domains",
+          "excluded_device_classes": "Excluded device_class values (comma-separated, e.g. voltage, signal_strength)",
+          "allowed_entities": "Explicitly allowed entities (for custom mode)",
+          "excluded_entities": "Excluded entities",
+          "excluded_control_entities": "Read-only entities (no control)"
         }
       },
       "confirm": {
         "title": "Pair tablet",
-        "description": "Copy the private code and confirm. Enter it once in PhiPro within five minutes. Remove the entry to revoke access.\n\n`{code}`"
+        "description": "1. Copy the one-time code: `{code}`\n2. Click Submit below to activate the code.\n3. Enter the code in PhiPro Panel within 10 minutes.\n\nRemove this entry to revoke access."
       }
     },
     "error": {
-      "invalid": "Check the name, registered sources and control selection."
+      "invalid": "Check the panel name and select at least one visible domain."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Configure PhiPro Panel",
+        "description": "Adjust access and restrictions at any time without re-pairing the tablet.",
+        "data": {
+          "access_mode": "Access mode",
+          "control_mode": "Control mode",
+          "allowed_areas": "Allow only these areas (empty = all)",
+          "excluded_areas": "Exclude these areas",
+          "allowed_devices": "Allow only these devices (empty = all)",
+          "excluded_devices": "Exclude these devices",
+          "allowed_domains": "Visible domains",
+          "control_domains": "Controllable domains",
+          "excluded_device_classes": "Excluded device_class values (comma-separated)",
+          "excluded_entities": "Excluded entities",
+          "excluded_control_entities": "Read-only entities (no control)",
+          "regenerate_pairing_code": "Generate a new one-time pairing code"
+        }
+      },
+      "new_code": {
+        "title": "New pairing code",
+        "description": "1. Copy the new one-time code: `{code}`\n2. Click Submit below.\n3. Enter the code in PhiPro Panel within 10 minutes."
+      }
+    },
+    "error": {
+      "invalid": "Select at least one visible domain."
+    }
+  },
+  "selector": {
+    "access_mode": {
+      "options": {
+        "all_regular": "All regular devices & areas automatically (recommended)",
+        "custom": "Only selected areas, devices, or entities"
+      }
+    },
+    "control_mode": {
+      "options": {
+        "all_visible": "All supported visible devices controllable",
+        "selected_domains": "Restrict control to selected domains",
+        "read_only": "Read-only (no control)"
+      }
     }
   }
 }
