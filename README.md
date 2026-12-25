@@ -1,0 +1,1 @@
+# phipro-ha-smart-panel-integration
