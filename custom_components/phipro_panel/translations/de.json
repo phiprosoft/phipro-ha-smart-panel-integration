@@ -1,0 +1,23 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Tablet hinzufügen",
+        "description": "Nur ausgewählte Quellen sind sichtbar. Zum Schalten eine einzelne Leuchte zusätzlich freigeben. Keine Gruppen auswählen.",
+        "data": {
+          "browser": "Browsersitzung im TLS-Labor (15 Minuten)",
+          "name": "Tabletname",
+          "visible": "Anzeigen",
+          "control": "Leuchten schalten (optional)"
+        }
+      },
+      "confirm": {
+        "title": "Tablet koppeln",
+        "description": "Code vertraulich kopieren und bestätigen. Danach innerhalb von fünf Minuten einmal im PhiPro-Panel eingeben. Zum Widerruf diesen Eintrag entfernen.\n\n`{code}`"
+      }
+    },
+    "error": {
+      "invalid": "Name und sichtbare Geräte prüfen. Nur sichtbare, registrierte Einzelleuchten sind schaltbar."
+    }
+  }
+}
