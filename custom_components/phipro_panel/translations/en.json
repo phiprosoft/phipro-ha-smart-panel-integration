@@ -1,0 +1,23 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add tablet",
+        "description": "Select visible sources and optionally allow control of individual visible lights.",
+        "data": {
+          "browser": "TLS lab browser session (15 minutes)",
+          "name": "Tablet name",
+          "visible": "Display",
+          "control": "Control lights"
+        }
+      },
+      "confirm": {
+        "title": "Pair tablet",
+        "description": "Copy the private code and confirm. Enter it once in PhiPro within five minutes. Remove the entry to revoke access.\n\n`{code}`"
+      }
+    },
+    "error": {
+      "invalid": "Check the name, registered sources and control selection."
+    }
+  }
+}
